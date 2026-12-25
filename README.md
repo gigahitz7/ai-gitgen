@@ -26,7 +26,7 @@ API 키는 [Google AI Studio](https://aistudio.google.com/apikey)에서 결제 �
 
 | 옵션 | 기본값 | 뜻 |
 | --- | --- | --- |
-| `--model` | `gemini-3.8-flash` | 사용할 모델 |
+| `--model` | `gemini-3.5-flash-lite` | 사용할 모델 |
 | `--temperature` | `1.0` | 표현의 다양성 (0~2) |
 | `--max-tokens` | `2048` | 생각과 결과에 쓸 최대 토큰 |
 | `--why "글"` | | 변경 이유. diff에는 없는 배경을 알려 줌 |
@@ -38,7 +38,71 @@ API 키는 [Google AI Studio](https://aistudio.google.com/apikey)에서 결제 �
 
 ## 출력 예시
 
-<!-- REAL-OUTPUT -->
+이 저장소의 `feature/team-convention` 브랜치에서 실제로 실행한 결과입니다. 생성한 글은 [커밋](https://github.com/gigahitz7/ai-gitgen/commit/2272bc4)과 [PR #1](https://github.com/gigahitz7/ai-gitgen/pull/1)에 사용했습니다.
+
+### 커밋 메시지
+
+```console
+$ python main.py commit --why "실제로 실행하니 gemini-3.8-flash가 붐비어 503 오류가 났고, 파일로 저장하면 결과가 진행 기록보다 늦게 나왔다"
+[INFO] 현재 브랜치: feature/team-convention
+[INFO] git status 수집 완료: 커밋하지 않은 파일 3개
+[INFO] git diff 수집 완료: 65줄 (커밋하지 않은 변경)
+[INFO] 컨벤션 적용: .ai-gitgen.json
+[INFO] 안전 모드: 가린 값 없음 / 보낼 diff 65줄
+[INFO] AI API 요청 중... (모델 gemini-3.5-flash-lite, temperature 1.0, max_tokens 2048)
+--- Commit Message ---
+fix: 503 오류 안내 추가 및 기본 모델 변경
+
+- gitgen/cli.py: 출력 버퍼링 문제를 해결하기 위해 print에 flush=True 추가
+- gitgen/gemini.py: 기본 모델을 gemini-3.5-flash-lite로 변경하고 503 오류 안내 추가
+- tests/test_gitgen.py: 503 오류 및 모델 관련 테스트 케이스 수정
+----------------------
+[DONE] AI API 호출 1회, 토큰 입력 1396 / 출력 117. 적용하기 전에 내용을 확인하세요.
+```
+
+### PR 제목과 본문
+
+```console
+$ python main.py pr --why "팀 규칙을 자동으로 적용하고, 실제 실행에서 드러난 문제를 고치려고"
+[INFO] 현재 브랜치: feature/team-convention
+[INFO] git status 수집 완료: 커밋하지 않은 파일 0개
+[INFO] git diff 수집 완료: 101줄 (main 브랜치 이후의 커밋)
+[INFO] 컨벤션 적용: .ai-gitgen.json
+[INFO] 안전 모드: 가린 값 없음 / 보낼 diff 101줄
+[INFO] AI API 요청 중... (모델 gemini-3.5-flash-lite, temperature 1.0, max_tokens 2048)
+--- PR Title ---
+fix: 팀 규칙 설정 추가 및 출력 버그 수정
+----------------
+--- PR Body ---
+## Why
+- 팀 규칙을 자동으로 적용하기 위한 설정 파일이 필요했다.
+- 실행 중 발견된 출력 버그와 모델 관련 오류 메시지를 개선했다.
+
+## What
+- .ai-gitgen.json 파일 추가 및 .gitignore 설정
+- gitgen/cli.py 파일의 출력 함수에 flush=True 추가
+- gitgen/gemini.py 파일의 기본 모델 변경 및 503 에러 힌트 추가
+- tests/test_gitgen.py 파일의 테스트 케이스 수정
+
+## How to Test
+- python -m unittest 명령을 실행하여 모든 테스트가 통과하는지 확인한다.
+
+## Checklist
+- [ ] python -m unittest 통과
+- [ ] 민감정보가 들어 있지 않은지 확인
+---------------
+[DONE] AI API 호출 1회, 토큰 입력 1666 / 출력 189. 적용하기 전에 내용을 확인하세요.
+```
+
+### AI 초안을 어떻게 고쳤나
+
+PR #1에는 초안을 그대로 쓰지 않고 다음을 고쳤습니다.
+
+| 초안 | 고친 내용 | 이유 |
+| --- | --- | --- |
+| 제목 "출력 버그 수정" | "503 안내와 출력 순서 수정" | 어떤 버그인지 제목만 보고 알 수 있어야 함 |
+| Why "모델 관련 오류 메시지를 개선" | 503 오류가 실제로 났다는 배경 추가 | 초안에는 무슨 일이 있었는지가 빠짐 |
+| How to Test가 1개뿐 | 컨벤션이 적용되는지 `--dry-run`으로 보는 방법 추가 | 테스트 통과만으로는 새 설정 파일을 확인할 수 없음 |
 
 진행 기록은 stderr, 결과는 stdout으로 나옵니다. `python main.py pr > draft.md`처럼 결과만 저장할 수 있습니다.
 
@@ -52,6 +116,14 @@ $ python main.py commit          # 키가 없을 때
 $ python main.py commit          # 바뀐 것이 없을 때
 [INFO] 변경 사항이 없습니다. 초안을 만들지 않고 종료합니다.
 ```
+
+```console
+$ python main.py commit --model gemini-3.8-flash     # 모델이 붐빌 때
+[ERROR] AI API가 오류를 돌려줬습니다: HTTP 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+[HINT] 모델이 붐빕니다. 잠시 뒤 다시 실행하거나 --model로 다른 모델을 고르세요.
+```
+
+503 오류는 개발 중에 실제로 겪었습니다. 처음에는 "잠시 뒤 다시 실행하세요"만 안내해서, 다른 모델을 고르는 방법을 안내에 추가하고 기본 모델도 바꿨습니다.
 
 인증 실패, 호출 한도 초과, 연결 실패, 시간 초과, 중간에 끊긴 응답도 원인과 다음에 할 일을 나눠 알려 줍니다. 오류로 끝나면 종료 코드는 1입니다.
 
@@ -67,7 +139,21 @@ $ python main.py commit          # 바뀐 것이 없을 때
 
 마스킹을 자르기보다 먼저 합니다. 여러 줄짜리 개인 키가 중간에 잘리면 끝 표시가 없어져 규칙을 빠져나갈 수 있기 때문입니다. 패턴에 맞지 않는 비밀 값은 걸러내지 못하므로, 중요한 저장소에서는 `--dry-run`으로 보낼 내용을 먼저 확인하세요. Gemini 무료 등급은 입력 내용이 Google 제품 개선에 쓰일 수 있어 회사 코드에는 맞지 않습니다.
 
-<!-- SAFE-COMPARE -->
+#### 켰을 때와 껐을 때
+
+가짜 비밀 값을 넣은 저장소에서 `commit --dry-run`으로 AI에 보낼 내용을 비교했습니다.
+
+| | `--safe-mode` (기본) | `--no-safe-mode` |
+| --- | --- | --- |
+| `API_KEY = "AIza0000…"` | `API_KEY = "[MASKED:API_KEY]"` | 그대로 전송 |
+| `ADMIN = "admin@example.com"` | `ADMIN = "[MASKED:EMAIL]"` | 그대로 전송 |
+| `.env`의 `TOKEN=demo-token-value` | 파일 내용을 보내지 않음 | 그대로 전송 |
+| 보낼 diff | 9줄 | 16줄 |
+
+```console
+[INFO] 안전 모드: 가린 값 API 키 1곳, 이메일 1곳 / 보낼 diff 9줄
+[WARN] 비밀 파일이라 내용을 보내지 않습니다: .env
+```
 
 ### 요청 횟수
 
@@ -85,7 +171,14 @@ $ python main.py commit          # 바뀐 것이 없을 때
 | `checklist` | PR 본문 끝에 붙일 확인 목록 |
 | `mask_patterns` | 추가로 가릴 정규표현식 |
 
-<!-- CONVENTION-COMPARE -->
+같은 변경(설정 파일 추가)으로 적용 전과 후를 비교했습니다.
+
+| | 결과 |
+| --- | --- |
+| 적용 전 | `docs: 팀 커밋 규칙 설정을 위한 .ai-gitgen.json 추가`<br>`- .ai-gitgen.json 파일을 추가하여 팀 커밋 규칙 및 언어 설정 정의` |
+| 적용 후 | `chore: 팀 컨벤션 설정 파일 추가`<br>`- .ai-gitgen.json: 팀 커밋 메시지 규칙 및 언어 설정 추가` |
+
+적용 후에는 본문이 "파일 이름: 내용" 형식으로 바뀌었습니다. `pr` 결과 끝에는 `checklist`가 붙습니다.
 
 ---
 
@@ -118,7 +211,7 @@ main.py → cli.py
 
 | 파라미터 | 낮추면 | 높이면 | 기본값의 이유 |
 | --- | --- | --- | --- |
-| `temperature` | 비슷한 표현이 반복됨 | 표현이 다양해지지만 엉뚱한 말이 섞일 수 있음 | Gemini 3 공식 문서가 1.0을 권장함 |
+| `temperature` | 비슷한 표현이 반복됨 | 표현이 다양해지지만 엉뚱한 말이 섞일 수 있음 | Gemini 3 공식 문서가 기본값 1.0을 그대로 쓰라고 권장함 |
 | `max_tokens` | 결과가 중간에 끊길 수 있음 | 긴 결과도 받지만 사용량이 늘 수 있음 | 생각에 쓰는 토큰도 포함되어, 짧은 결과라도 여유가 필요함 |
 
 끊긴 결과는 그대로 보여 주지 않고 오류로 알립니다. 일부만 맞는 커밋 메시지는 더 헷갈리기 때문입니다.

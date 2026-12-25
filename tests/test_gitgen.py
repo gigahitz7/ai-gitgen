@@ -258,6 +258,7 @@ class RepoTest(unittest.TestCase):
             "postgres://user:pa55word@host/db": "접속 주소의 비밀번호",
             'db_password = "hunter22"': "비밀 값",
             "+API_TOKEN=abcdefgh1234": "비밀 값",
+            f'API_KEY = "{FAKE_KEY}"': "API 키",
             "010-1234-5678": "전화번호",
             "900101-1234567": "주민등록번호",
         }

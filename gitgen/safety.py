@@ -32,9 +32,10 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("접속 주소의 비밀번호", re.compile(r"(\b[a-z][a-z0-9+.-]*://[^\s:/@]+:)[^\s@]+(@)", re.I), r"\1[MASKED]\2"),
     (
         "비밀 값",
-        # 이름에 password, token 등이 들어간 변수에 넣은 따옴표 값, 또는 KEY=값 형태의 줄
+        # 이름에 password, token 등이 들어간 변수에 넣은 따옴표 값, 또는 KEY=값 형태의 줄.
+        # 앞 규칙이 이미 가린 값은 다시 세지 않는다.
         re.compile(
-            r"""([\w-]*(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)[\w-]*["']?\s*[:=]\s*)"""
+            r"""([\w-]*(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)[\w-]*["']?\s*[:=]\s*)(?!["']?\[MASKED)"""
             r"""("[^"\n]{4,}"|'[^'\n]{4,}'|(?<==)[^\s"'()\[\]{},]{8,})""",
             re.I,
         ),

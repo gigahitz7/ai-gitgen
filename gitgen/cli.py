@@ -103,8 +103,8 @@ def run(args: argparse.Namespace, root: Path) -> None:
         text = safety.mask(text, safety.Report(), convention.mask_patterns)
 
     if args.dry_run:
-        print(render.section("System", system))
-        print(render.section("Prompt", text))
+        print(render.section("System", system), flush=True)
+        print(render.section("Prompt", text), flush=True)
         log("DONE", "AI API 호출 0회 (--dry-run)")
         return
 
@@ -123,11 +123,11 @@ def run(args: argparse.Namespace, root: Path) -> None:
 
     if args.kind == "commit":
         message, warnings = render.render_commit(reply.data, convention.types)
-        print(render.section("Commit Message", message))
+        print(render.section("Commit Message", message), flush=True)
     else:
         title, body, warnings = render.render_pr(reply.data, convention.types, convention.checklist)
-        print(render.section("PR Title", title))
-        print(render.section("PR Body", body))
+        print(render.section("PR Title", title), flush=True)
+        print(render.section("PR Body", body), flush=True)
     for warning in warnings:
         log("WARN", warning)
     log("DONE", f"AI API 호출 1회, 토큰 입력 {reply.input_tokens} / 출력 {reply.output_tokens}. 적용하기 전에 내용을 확인하세요.")

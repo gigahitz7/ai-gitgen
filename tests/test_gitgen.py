@@ -205,7 +205,8 @@ class RepoTest(unittest.TestCase):
         cases = [
             (429, {"error": {"message": "quota"}}, "HTTP 429 quota", "호출 한도"),
             (400, {"error": {"message": "API key not valid"}}, "HTTP 400 API key not valid", "API 키"),
-            (503, [], "HTTP 503", "잠시 뒤"),
+            (503, [], "HTTP 503", "--model"),
+            (500, [], "HTTP 500", "잠시 뒤"),
             (200, reply(COMMIT, "MAX_TOKENS"), "중간에 끊겼습니다", "--max-tokens"),
             (200, reply("형식이 아닌 글"), "정해진 형식이 아닙니다", "다시 실행"),
             (200, {"promptFeedback": {"blockReason": "SAFETY"}}, "SAFETY", ""),

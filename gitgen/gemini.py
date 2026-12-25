@@ -12,7 +12,7 @@ from typing import Any
 from .errors import GitGenError
 
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_TEMPERATURE = 1.0
 DEFAULT_MAX_TOKENS = 2048
 TIMEOUT_SECONDS = 60
@@ -23,6 +23,7 @@ HTTP_HINTS = {
     403: "이 API 키에 권한이 있는지 확인하세요.",
     404: "--model에 적은 모델 이름을 확인하세요.",
     429: "호출 한도를 넘었습니다. 잠시 뒤 다시 실행하세요.",
+    503: "모델이 붐빕니다. 잠시 뒤 다시 실행하거나 --model로 다른 모델을 고르세요.",
 }
 
 
